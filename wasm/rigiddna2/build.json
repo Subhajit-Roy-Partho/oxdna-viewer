@@ -1,4 +1,4 @@
 {
- "build": "823cd0398653",
- "engine": "rigidDNA2 engine v2.7.0-paper (58fe291c) + DIR-1 flag --ring-relocate + DIR-2 rule --plate-wall auto|on|off|facts, branch dir-2 d87b4bce"
+ "build": "eec5fe2ec461",
+ "engine": "rigidDNA2 engine v2.7.0-paper (58fe291c) + DIR-1 flag --ring-relocate + DIR-2 rule --plate-wall auto|on|off|facts + DIR-3 flag --relocate-3d, branch dir-3 708a4ce0"
 }

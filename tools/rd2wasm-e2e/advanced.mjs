@@ -105,7 +105,7 @@ try {
   const countText = await page.textContent("#rd2AdvCount");
   check("no count shown while nothing is set", countText.trim() === "", countText);
   const basic = await page.evaluate(() => document.getElementById("rd2Cmd").getAttribute("data-args"));
-  check("blank advanced fields: the command line holds the basic options only", basic.split("\n").every((x) => ["--infer-staples", "auto", "--threads", "--no-linkers", "--ring-relocate", "--plate-wall"].includes(x) || /^\d+$/.test(x)), basic);
+  check("blank advanced fields: the command line holds the basic options only", basic.split("\n").every((x) => ["--infer-staples", "auto", "--threads", "--no-linkers", "--ring-relocate", "--plate-wall", "--relocate-3d"].includes(x) || /^\d+$/.test(x)), basic);
 
   // ---- 2. open it, every control of the table is there
   await page.click("#rd2AdvAcc > .frame > .heading");
@@ -215,6 +215,9 @@ try {
   check("[plate wall off] the select drops --plate-wall from the command line", !pwOff.previewArgs.split("\n").includes("--plate-wall"), pwOff.previewArgs.replace(/\n/g, " "));
   const pwOn = await runOnce("flat plate wall on", async () => { await clickSelect("rd2a_plateWall", "on"); });
   check("[plate wall on] the select passes --plate-wall on", (() => { const t = pwOn.previewArgs.split("\n"); const i = t.indexOf("--plate-wall"); return i >= 0 && t[i + 1] === "on"; })(), pwOn.previewArgs.replace(/\n/g, " "));
+  check("[default] the 3D layout flag is passed by default (DIR-3): --relocate-3d", r0.previewArgs.split("\n").includes("--relocate-3d"), r0.previewArgs.replace(/\n/g, " "));
+  const r3Off = await runOnce("solid in 3D off", async () => { await clickSelect("rd2a_relocate3d", "off"); });
+  check("[3D off] the select drops --relocate-3d from the command line", !r3Off.previewArgs.split("\n").includes("--relocate-3d"), r3Off.previewArgs.replace(/\n/g, " "));
   if (r0.ringLayoutLine) {
     check("[ring off] the design is a ring of bundles: the polygon layout runs by default and not with the option off", rOff.ringLayoutLine === null && /ring layout: \d bodies as a regular \d-gon/.test(r0.ringLayoutLine), [r0.ringLayoutLine, rOff.ringLayoutLine]);
   }
