@@ -14,6 +14,8 @@
     if (o.plateWall !== undefined) oneOf(o.plateWall, ['auto', 'on', 'off'], 'plateWall');
     if (o.plateWall !== 'off') a.push('--plate-wall', o.plateWall === 'on' ? 'on' : 'auto');   // DIR-2: a flat one-body lattice plate (2 helix layers or fewer, cells of the file faithful) gets the planar wall k 0.03 in the coarse relaxation; auto unless plateWall === 'off' (the flag changes no other design)
     if (o.relocate3d !== false) a.push('--relocate-3d');   // DIR-3: a design of 4 to 60 bundles in one lattice plane (a cube drawn flat) is laid out in 3D when the refined body energy is below half of the planar one; on unless relocate3d === false (other designs keep the planar layout)
+    if (o.topologyGate !== undefined) oneOf(o.topologyGate, ['fail', 'warn', 'off'], 'topologyGate');
+    a.push('--topology-gate', o.topologyGate || 'fail');   // DIR-4: linked or pierced crossover rings in the result fail the engine gate (docs/76); warn = report only, off = skip the check
     if (o.inferStaples !== undefined) a.push('--infer-staples', oneOf(String(o.inferStaples === true ? 'on' : o.inferStaples === false ? 'off' : o.inferStaples), ['auto', 'on', 'off'], 'inferStaples'));
     if (o.lattice && o.lattice !== 'auto') a.push('--lattice', oneOf(o.lattice, ['square', 'honeycomb'], 'lattice'));
     if (o.linkers !== undefined && o.linkers !== 'auto') oneOf(String(o.linkers), ['on', 'off'], 'linkers');
