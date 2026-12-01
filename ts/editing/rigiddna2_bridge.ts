@@ -18,6 +18,7 @@ interface Rd2Options {
     linkers?: 'auto' | 'on' | 'off';   // poly-T gap linkers of the lattice route; auto: none for a scadnano design
     lattice?: 'auto' | 'square' | 'honeycomb';
     plateWall?: 'auto' | 'on' | 'off';   // flat plate wall (--plate-wall): auto unless 'off'; on = wall for every flat start layout
+    topologyGate?: 'fail' | 'warn' | 'off';   // topology gate of the engine (--topology-gate, rigidDNA2 docs/76): fail unless set
     relocate3d?: boolean;      // 3D layout of a solid drawn flat (--relocate-3d, a cube of twelve bundles); on unless false
     ringRelocate?: boolean;    // polygon layout of a cycle of 4 to 7 bundles (--ring-relocate); on unless false
     native?: boolean;          // native oxDNA2 relaxation (false: stop after the export)
