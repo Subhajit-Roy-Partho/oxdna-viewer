@@ -16,6 +16,9 @@
     if (o.relocate3d !== false) a.push('--relocate-3d');   // DIR-3: a design of 4 to 60 bundles in one lattice plane (a cube drawn flat) is laid out in 3D when the refined body energy is below half of the planar one; on unless relocate3d === false (other designs keep the planar layout)
     if (o.topologyGate !== undefined) oneOf(o.topologyGate, ['fail', 'warn', 'off'], 'topologyGate');
     a.push('--topology-gate', o.topologyGate || 'fail');   // DIR-4: linked or pierced crossover rings in the result fail the engine gate (docs/76); warn = report only, off = skip the check
+    if (o.topologyRetry !== undefined && !(Number.isInteger(o.topologyRetry) && o.topologyRetry >= 0 && o.topologyRetry <= 9)) throw new Error('topologyRetry must be an integer from 0 to 9');
+    const topologyRetry = o.topologyRetry === undefined ? 9 : o.topologyRetry;
+    if (topologyRetry > 0) a.push('--topology-retry', String(topologyRetry));   // DIR-5/6: when the first result has a linked or pierced crossover ring, rerun the relaxation with other settings (up to 9 steps, docs/78; the variants that break base pairs are refused, 600 s budget); 9 by default, 0 = none
     if (o.inferStaples !== undefined) a.push('--infer-staples', oneOf(String(o.inferStaples === true ? 'on' : o.inferStaples === false ? 'off' : o.inferStaples), ['auto', 'on', 'off'], 'inferStaples'));
     if (o.lattice && o.lattice !== 'auto') a.push('--lattice', oneOf(o.lattice, ['square', 'honeycomb'], 'lattice'));
     if (o.linkers !== undefined && o.linkers !== 'auto') oneOf(String(o.linkers), ['on', 'off'], 'linkers');

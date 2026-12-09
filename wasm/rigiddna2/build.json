@@ -1,4 +1,4 @@
 {
- "build": "55cbeed7d53f",
- "engine": "rigidDNA2 engine v2.7.0-paper (58fe291c) + DIR-1 flag --ring-relocate + DIR-2 rule --plate-wall auto|on|off|facts + DIR-3 flag --relocate-3d + DIR-4 topology gate --topology-gate fail|warn|off, branch dir-4 6209e026"
+ "build": "a0f263ba5ec5",
+ "engine": "rigidDNA2 engine of monorepo main 15307776 (v2.7.0-paper + DIR-1 --ring-relocate, DIR-2 --plate-wall, DIR-3 --relocate-3d, DIR-4 --topology-gate, DIR-5 v9 wire corpus, DIR-6 mitre decoding and --topology-retry up to 9; emscripten/emsdk:6.0.13)"
 }

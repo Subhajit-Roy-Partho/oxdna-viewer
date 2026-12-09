@@ -19,6 +19,7 @@ interface Rd2Options {
     lattice?: 'auto' | 'square' | 'honeycomb';
     plateWall?: 'auto' | 'on' | 'off';   // flat plate wall (--plate-wall): auto unless 'off'; on = wall for every flat start layout
     topologyGate?: 'fail' | 'warn' | 'off';   // topology gate of the engine (--topology-gate, rigidDNA2 docs/76): fail unless set
+    topologyRetry?: number;    // reruns of the relaxation when the topology gate fails (--topology-retry, rigidDNA2 docs/78): 9 unless set, 0 = none, at most 9
     relocate3d?: boolean;      // 3D layout of a solid drawn flat (--relocate-3d, a cube of twelve bundles); on unless false
     ringRelocate?: boolean;    // polygon layout of a cycle of 4 to 7 bundles (--ring-relocate); on unless false
     native?: boolean;          // native oxDNA2 relaxation (false: stop after the export)
