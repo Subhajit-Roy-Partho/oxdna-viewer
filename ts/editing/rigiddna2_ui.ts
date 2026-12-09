@@ -175,7 +175,7 @@ interface Rd2Opt {
     min?: number; max?: number; step?: number;
     choices?: string[];         // select: values passed verbatim; flagsel: keys of `flags`
     flags?: { [choice: string]: string };
-    field?: 'lattice' | 'seed' | 'nativeIters' | 'ringRelocate' | 'plateWall' | 'relocate3d' | 'topologyGate';   // first-class field of Rd2Options (same command line, set by the bridge)
+    field?: 'lattice' | 'seed' | 'nativeIters' | 'ringRelocate' | 'plateWall' | 'relocate3d' | 'topologyGate' | 'topologyRetry';   // first-class field of Rd2Options (same command line, set by the bridge)
     wide?: boolean;             // full row
     defOn?: boolean;            // check: the box starts ticked (a UI default, passed like any ticked box; "Reset advanced" ticks it again)
 }
@@ -196,6 +196,7 @@ const RD2_OPTS: Rd2Opt[] = [
     rd2Opt(0, 'ringRelocate', '--ring-relocate', 'select', 'Ring of bundles layout', 'on', 'a cycle of 4 to 7 bundles (route ring) is laid out as a regular polygon by the ring relocation instead of the ideal lattice start, which leaves the bundles in a parallel row with links of up to 80 nm and a tangled structure; the tab passes it by default (it changes no other design), off = the previous start', { choices: ['on', 'off'], field: 'ringRelocate' }),
     rd2Opt(0, 'plateWall', '--plate-wall', 'select', 'Flat plate wall', 'auto', 'a flat plate of one rigid body (at most 2 helix layers, at most 5 percent strained crossovers, lattice route) gets the out-of-plane wall k 0.03 in the coarse relaxation, which keeps its legs from curling out of the plane (the lattice cells are the intended shape); auto: only where that front-end rule fires (it changes no other design), on: the wall for every flat start layout, off: the previous behaviour', { choices: ['auto', 'on', 'off'], field: 'plateWall' }),
     rd2Opt(0, 'topologyGate', '--topology-gate', 'select', 'Topology gate', 'fail', 'the topology gate of the engine (rigidDNA2 docs/76): after the relaxation, linked or pierced crossover rings in the result (a strand or duplex passing through a loop of the design, which no relaxation can undo and the bond / contact gate does not see) make the safety gate fail and are listed in the summary; the tab passes fail by default; warn: only list them (a bar through a slot or a catenane is flagged as well because the check does not know the intended topology); off: skip the check', { choices: ['fail', 'warn', 'off'], field: 'topologyGate' }),
+    rd2Opt(0, 'topologyRetry', '--topology-retry', 'select', 'Topology retries', '9', 'when the first result has a linked or pierced crossover ring, the relaxation is rerun with other settings (dmin 3.4, 2.6, no multilevel, ...; rigidDNA2 docs/77 and 78) and the first result with a clean topology, correct shape and at least 99 percent of the designed pairs is kept; 9 = the full ladder (the tab default; variants that break base pairs are refused, at most 600 s of reruns), 3 = the first three variants, 0 = no rerun; designs that are clean at the first pass are not rerun', { choices: ['0', '3', '9'], field: 'topologyRetry' }),
     rd2Opt(0, 'relocate3d', '--relocate-3d', 'select', 'Solid in 3D (not squeezed flat)', 'on', 'a design of 4 to 60 rigid bundles that all lie in one lattice plane (a cube or another closed solid drawn flat in caDNAno) cannot fold from the planar layout, which squeezes it flat; the 3D relocation (force layout plus orientation search of the bundles) is kept only when its refined body energy is below half of the planar one; the tab passes it by default (other designs keep the planar layout), off = the previous behaviour', { choices: ['on', 'off'], field: 'relocate3d' }),
     rd2Opt(0, 'wireframe', '--wireframe', 'select', 'Wireframe designs', 'auto', 'free-form wireframe designs (no lattice-neighbour crossovers, crossovers at helix ends): layout from the junction graph, no gap linkers', { choices: ONOFF.slice(1) }),
     rd2Opt(0, 'phaseEmbed', '--phase-embed', 'select', 'Phase embedding', 'auto', 'helix axes from the phase of the crossovers when the lattice cells of a caDNAno design contradict them (flat sheet drawn as a compact serpentine, docs/35)', { choices: ONOFF.slice(1) }),
@@ -418,7 +419,7 @@ function rd2AdvBuild() {
 
 interface Rd2AdvState {
     extra: string[];
-    fields: { lattice?: 'square' | 'honeycomb'; seed?: number; nativeIters?: number; ringRelocate?: boolean; plateWall?: 'auto' | 'on' | 'off'; relocate3d?: boolean; topologyGate?: 'fail' | 'warn' | 'off' };
+    fields: { lattice?: 'square' | 'honeycomb'; seed?: number; nativeIters?: number; ringRelocate?: boolean; plateWall?: 'auto' | 'on' | 'off'; relocate3d?: boolean; topologyGate?: 'fail' | 'warn' | 'off'; topologyRetry?: number };
     problems: { id: string; msg: string }[];     // invalid entries: ignored
     notes: { id: string; msg: string }[];        // valid entries that interact
     set: number;                                 // options that are passed
@@ -482,6 +483,7 @@ function rd2AdvRead(): Rd2AdvState {
         else if (o.field === 'plateWall') st.fields.plateWall = el.value as any;
         else if (o.field === 'relocate3d') st.fields.relocate3d = el.value === 'on';
         else if (o.field === 'topologyGate') st.fields.topologyGate = el.value as any;
+        else if (o.field === 'topologyRetry') st.fields.topologyRetry = Number(el.value);
         else st.extra.push(...args);
     }
     // v2 orientation search by default: --orient-fast is passed only together with explicit random starts (--orient-search N > 0). Without them the engine may
@@ -523,6 +525,7 @@ function rd2Options(): Rd2Options {
         ...(adv.fields.plateWall !== undefined ? { plateWall: adv.fields.plateWall } : {}),
         ...(adv.fields.relocate3d !== undefined ? { relocate3d: adv.fields.relocate3d } : {}),
         ...(adv.fields.topologyGate !== undefined ? { topologyGate: adv.fields.topologyGate } : {}),
+        ...(adv.fields.topologyRetry !== undefined ? { topologyRetry: adv.fields.topologyRetry } : {}),
         ...(adv.extra.length ? { extra: adv.extra } : {}),
     };
 }
