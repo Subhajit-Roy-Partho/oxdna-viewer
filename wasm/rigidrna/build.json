@@ -1,4 +1,4 @@
 {
- "build": "c1727306076f",
- "engine": "rigidRNA rd2_rna of monorepo main 15307776 (rigidRNA/ at research line origin/rna 322920e2: wasm/rd2_rna_wasm.cpp, --sheet, --embed-dim 2|3, --dna ssDNA mode, CPP-11/12; emscripten/emsdk:6.0.13, threads: OpenMP on pthreads, SIMD)"
+ "build": "dadc93921d88",
+ "engine": "rigidRNA rd2_rna of monorepo main 1962b6b4 (rigidRNA/ at research line origin/rna 9988e893: wasm/rd2_rna_wasm.cpp, --sheet, --embed-dim 2|3, --dna ssDNA mode, CPP-11/12, loop-placement topology retry on by default with N=4 and --no-topology-retry; emscripten/emsdk:6.0.13, threads: OpenMP on pthreads, SIMD)"
 }
