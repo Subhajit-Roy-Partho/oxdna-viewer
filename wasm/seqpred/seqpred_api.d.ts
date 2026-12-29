@@ -115,6 +115,9 @@ export interface Seqpred {
   ours2Load(pack: string | object): { ok: true };   // CPP-12: loads the ours-v2 pack (scripts/seqpred/make_ours2_pack.py); throws SeqpredError when the build has no ours-v2
   ours2Predict(sequence: string, others?: Array<[string, string]>): { db: string; pairs: Array<[number, number]>; component: string; group: string; pick: number | string; fallback: boolean };   // ours-v2, sequence only (A, C, G, U); 0-based pairs; throws SeqpredError (ACGU, not loaded)
   ours2Loaded(): boolean;
+  homlargeLoad(tableJson: string | object): { ok: true; dateCut: string; families: string[] };   // LONG3: template table of the HOMLARGE route (plain JSON; the shipped file is gzip)
+  homlargePredict(req: { seq: string; sto: string; family: string; hitLo?: number; hitHi?: number; autoPairs?: Array<[number, number]> }): { status: 'ok' | 'unavailable' | 'failed'; reason: string; pairs: Array<[number, number]>; meta: object };   // HOMOLOGY mode, opt-in; the caller supplies the cmalign Stockholm text
+  longss(sequence: string, arm?: 'A' | 'C'): object;   // LONG2 long-chain router (ViennaRNA arm C in the browser); one RNA strand of >= 800 nt; slow
   buildBld2(sequence: string, structure: Array<[number, number]> | string, options?: { oxrna?: boolean }): Bld2Result;   // throws SeqpredError (library not loaded, non-ACGU, bad dot-bracket)
   bld2Loaded(): unknown;
   score(request: ScoreRequest): ScoreResult;                              // pair set against a reference structure (CPP-4)

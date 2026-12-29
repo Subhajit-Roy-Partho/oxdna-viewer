@@ -16,7 +16,7 @@
   function checkOptions(o) {
     o = Object.assign({}, o || {});
     if (o.salt !== undefined && !(Number(o.salt) > 0)) throw new SeqpredError('salt must be a positive number (mol/L)');
-    if (o.method !== undefined && !['v2', 'nested', 'hint', 'v3', 'v4', 'm2', 'h2d', 'ml2', 'ml3', 'ms2', 'msrna', 'dna', 'ssdna', 'rna_kl', 'kl_routes', 'longrange', 'cassette', 'nat1', 'e1', 'e1k50', 'ml4', 'ms3', 'domainB', 'hybridB', 'auto', 'score', 'bld2', 'centroid', 'mea', 'oxpairs', 'oriLayout', 'annotate3d', 'evalPairs', 'fail1Lib', 'rf'].includes(o.method)) throw new SeqpredError('method must be one of v2, nested, hint, v3, v4, m2, h2d, ml2, ml3, ms2, msrna, dna, ssdna, rna_kl, kl_routes, longrange, cassette, nat1, e1, e1k50, ml4, ms3, domainB, hybridB, auto, score, bld2, centroid, mea, oxpairs');
+    if (o.method !== undefined && !['v2', 'nested', 'hint', 'v3', 'v4', 'm2', 'h2d', 'ml2', 'ml3', 'ms2', 'msrna', 'dna', 'ssdna', 'rna_kl', 'kl_routes', 'longrange', 'cassette', 'nat1', 'e1', 'e1k50', 'ml4', 'ms3', 'domainB', 'hybridB', 'auto', 'longss', 'score', 'bld2', 'centroid', 'mea', 'oxpairs', 'oriLayout', 'annotate3d', 'evalPairs', 'fail1Lib', 'rf'].includes(o.method)) throw new SeqpredError('method must be one of v2, nested, hint, v3, v4, m2, h2d, ml2, ml3, ms2, msrna, dna, ssdna, rna_kl, kl_routes, longrange, cassette, nat1, e1, e1k50, ml4, ms3, domainB, hybridB, auto, longss, score, bld2, centroid, mea, oxpairs');
     if (o.model !== undefined && !['v2', 'v3', 'v4', 'm2', 'h2d', 'ml2', 'ml3', 'nat1', 'e1', 'e1k50', 'ml4'].includes(o.model)) throw new SeqpredError('model must be one of v2, v3, v4, m2, h2d, ml2, ml3, nat1, e1, e1k50, ml4');
     if (o.k !== undefined && ![30, 50].includes(Number(o.k))) throw new SeqpredError('k (ENERGY-1 pre-filter) must be 30 or 50');
     if (o.gateMargin !== undefined && !(Number.isFinite(Number(o.gateMargin)) && Number(o.gateMargin) >= 0)) throw new SeqpredError('gateMargin must be a finite number >= 0');
@@ -160,7 +160,35 @@
       if (r.error) throw new SeqpredError(r.error);
       return r;
     };
-    return { predict, predictRaw, version, build3d, score, ours2Load, ours2Predict, ours2Loaded: () => ours2Loaded, oxPairs, oriLayout, annotate3d, evalPairs, fail1Lib, seqInput, pairScore, dotBracket, seqPipe, callMethod, loadBld2Library, buildBld2, bld2Loaded: () => bld2Info, module: M, defaults: BROWSER_DEFAULTS };
+    // LONG3 (docs/206): the HOMLARGE core (homology mode, rRNA-size RNA).  The browser has no Infernal: the caller supplies the cmalign Stockholm text of the strand against the family model.
+    //   sp.homlargeLoad(tableJsonText);  sp.homlargePredict({ seq, sto, family: 'RF00177', hitLo: -1, hitHi: -1, autoPairs: [[i, j], ...] })  // -> {status, reason, pairs (0-based), meta}
+    // The shipped table (scripts/seqpred/data/homlarge_templates_v1.json.gz, 1.4 MB) is gzip: inflate it in JS (DecompressionStream) before the call.  Opt-in; HOMOLOGY mode, never a blind prediction.
+    // large texts (the template table is megabytes, a Stockholm alignment of a 5 knt chain too) go through the heap: ccall's 'string' argument lives on the small WASM stack
+    const ccallJsonHeap = (name, arg) => {
+      const n = M.lengthBytesUTF8(arg) + 1;
+      const p = M._malloc(n);
+      try {
+        M.stringToUTF8(arg, p, n);
+        const rp = M.ccall(name, 'number', ['number'], [p]);
+        const s = M.UTF8ToString(rp);
+        M.ccall('seqpred_free', null, ['number'], [rp]);
+        return JSON.parse(s);
+      } finally { M._free(p); }
+    };
+    const homlargeLoad = (tableJson) => {
+      if (typeof M._seqpred_homlarge_load !== 'function') throw new SeqpredError('this seqpred build does not carry the HOMLARGE core (rebuild from the cppsync line of 2026-12-29 or later)');
+      const r = ccallJsonHeap('seqpred_homlarge_load', typeof tableJson === 'string' ? tableJson : JSON.stringify(tableJson));
+      if (!r.ok) throw new SeqpredError(r.error);
+      return r;
+    };
+    const homlargePredict = (req) => {
+      const r = ccallJsonHeap('seqpred_homlarge_predict', JSON.stringify(Object.assign({ hitLo: -1, hitHi: -1 }, req, { seq: String(req.seq).replace(/\s+/g, '').toUpperCase().replace(/T/g, 'U') })));
+      if (r.error) throw new SeqpredError(r.error);
+      return r;
+    };
+    // the long-chain router arm of lane LONG2 in C++ (ViennaRNA only; one RNA strand of >= 800 nt; slow: run it in the worker):  sp.longss(sequence, 'C')  ->  the predict() result of method 'longss'
+    const longss = (sequence, arm) => predict(String(sequence).replace(/\s+/g, '').toUpperCase().replace(/T/g, 'U'), { method: 'longss', longArm: arm || 'C' });
+    return { predict, predictRaw, version, build3d, score, ours2Load, ours2Predict, homlargeLoad, homlargePredict, longss, ours2Loaded: () => ours2Loaded, oxPairs, oriLayout, annotate3d, evalPairs, fail1Lib, seqInput, pairScore, dotBracket, seqPipe, callMethod, loadBld2Library, buildBld2, bld2Loaded: () => bld2Info, module: M, defaults: BROWSER_DEFAULTS };
   }
 
   const api = { load, SeqpredError, BROWSER_DEFAULTS, checkOptions };
