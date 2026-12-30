@@ -9,6 +9,8 @@
 //   {type:'bld2lib', id, bytes (ArrayBuffer)}  -> {type:'bld2loaded', id, info}   (motif library of the bld2 3D builder, loaded once into the module)
 //   {type:'bld2', id, sequence, structure (pairs or dot-bracket), options}  -> {type:'bld2built', id, result, wallSeconds}
 //   {type:'ours2load', id, pack (JSON text of scripts/seqpred/make_ours2_pack.py)}  -> {type:'ours2loaded', id}   (CPP-12: ours-v2 data, loaded once)
+//   {type:'homlargeload', id, table}   -> {type:'homlargeloaded', id}   (LONG3 HOMLARGE core: template table as plain JSON text)
+//   {type:'homlarge', id, request}      -> {type:'homlarged', id, result, wallSeconds}   (request as sp.homlargePredict)
 //   {type:'ours2', id, sequence}            -> {type:'ours2ed', id, result, wallSeconds}   (CPP-12: ours-v2 prediction, sequence only)
 //   {type:'ready', version}
 'use strict';
@@ -30,6 +32,13 @@ self.onmessage = async (ev) => {
       const t0 = Date.now();
       const result = sp.predict(m.sequence, m.options);
       self.postMessage({ type: 'result', id: m.id, result, wallSeconds: (Date.now() - t0) / 1000 });
+    } else if (m.type === 'homlargeload') {
+      sp.homlargeLoad(m.table);
+      self.postMessage({ type: 'homlargeloaded', id: m.id });
+    } else if (m.type === 'homlarge') {
+      const t0 = Date.now();
+      const result = sp.homlargePredict(m.request);
+      self.postMessage({ type: 'homlarged', id: m.id, result, wallSeconds: (Date.now() - t0) / 1000 });
     } else if (m.type === 'ours2load') {
       sp.ours2Load(m.pack);
       self.postMessage({ type: 'ours2loaded', id: m.id });

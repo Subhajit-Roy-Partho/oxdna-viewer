@@ -1,4 +1,4 @@
 {
- "build": "a0f263ba5ec5",
- "engine": "rigidDNA2 engine of monorepo main 15307776 (v2.7.0-paper + DIR-1 --ring-relocate, DIR-2 --plate-wall, DIR-3 --relocate-3d, DIR-4 --topology-gate, DIR-5 v9 wire corpus, DIR-6 mitre decoding and --topology-retry up to 9; emscripten/emsdk:6.0.13)"
+ "build": "5038a5cfdb1d",
+ "engine": "rigidDNA2 engine of monorepo main b6bccb74 (C++ bug fixes of 2026-12-28: cholmod workspace, refmap partner index, seqref placement; no feature change; emscripten/emsdk:6.0.13)"
 }
